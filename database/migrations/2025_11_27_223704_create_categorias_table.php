@@ -14,6 +14,7 @@ return new class extends Migration
             $table->text('descripcion')->nullable();
             $table->enum('tipo', ['simple', 'multiple'])->default('simple');
             $table->boolean('activo')->default(true);
+            $table->softDeletes();
             $table->timestamps();
         });
     }

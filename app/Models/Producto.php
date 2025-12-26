@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Producto extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'productos';
 
@@ -28,6 +29,18 @@ class Producto extends Model
             ->withPivot('orden', 'es_requerida')
             ->withTimestamps()
             ->orderByPivot('orden', 'asc');
+    }
+
+    public function opcionesCategoria()
+    {
+        return $this->belongsToMany(
+            OpcionCategoria::class,
+            'producto_opcion_categoria',
+            'producto_id',
+            'opcion_categoria_id'
+        )
+            ->withPivot('categoria_id')
+            ->withTimestamps();
     }
 
     public function detallesCotizacion()

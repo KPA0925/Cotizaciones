@@ -16,8 +16,14 @@ return new class extends Migration
             $table->string('correo_cliente')->nullable();
             $table->text('direccion_cliente')->nullable();
             $table->string('numero_cotizacion')->unique();
-            $table->enum('estado', ['borrador', 'completada', 'cancelada'])->default('borrador');
-            $table->text('observaciones')->nullable();
+            
+            // ESTADOS ACTUALIZADOS
+            $table->enum('estado', ['pendiente', 'terminada', 'nunca_se_hizo'])->default('pendiente');
+            
+            // RENOMBRADO DE observaciones A observaciones_generales
+            $table->text('observaciones_generales')->nullable();
+            
+            $table->softDeletes();
             $table->timestamps();
         });
     }

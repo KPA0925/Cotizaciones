@@ -1,47 +1,69 @@
 <script setup lang="ts">
+import { Head, Link } from '@inertiajs/vue3';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { dashboard } from '@/routes';
-import { type BreadcrumbItem } from '@/types';
-import { Head } from '@inertiajs/vue3';
-import PlaceholderPattern from '@/components/PlaceholderPattern.vue';
+import { Card, CardContent } from '@/components/ui/card';
+import { route } from '../../../../vendor/tightenco/ziggy/dist/index.esm';
+import type { BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
         title: 'Dashboard',
-        href: dashboard().url,
+        href: route('dashboard'),
     },
 ];
 </script>
 
 <template>
-    <Head title="Dashboard" />
+    <Head title="Dashboard Usuario" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div
-            class="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4"
-        >
-            <div class="grid auto-rows-min gap-4 md:grid-cols-3">
-                <div
-                    class="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border"
-                >
-                    <PlaceholderPattern />
-                </div>
-                <div
-                    class="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border"
-                >
-                    <PlaceholderPattern />
-                </div>
-                <div
-                    class="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border"
-                >
-                    <PlaceholderPattern />
-                </div>
+        <div class="space-y-10 p-6">
+
+            <!-- TÍTULO -->
+            <h1 class="text-3xl font-bold">Panel de Cotizaciones</h1>
+
+            <!-- GRID -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                <!-- NUEVA -->
+                <Link :href="route('cotizaciones.create')">
+                    <Card class="bg-white shadow-md hover:shadow-xl transition">
+                        <CardContent class="p-6">
+                            <h3 class="text-lg font-semibold">
+                                Nueva Cotización
+                            </h3>
+                            <p class="text-sm text-gray-500">
+                                Crear una nueva cotización
+                            </p>
+                        </CardContent>
+                    </Card>
+                </Link>
+
+                <!-- LISTADO -->
+                <Link :href="route('cotizaciones.index')">
+                    <Card class="bg-white shadow-md hover:shadow-xl transition">
+                        <CardContent class="p-6">
+                            <h3 class="text-lg font-semibold">
+                                Mis Cotizaciones
+                            </h3>
+                            <p class="text-sm text-gray-500">
+                                Ver cotizaciones creadas
+                            </p>
+                        </CardContent>
+                    </Card>
+                </Link>
+
             </div>
-            <div
-                class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border"
-            >
-                <PlaceholderPattern />
-            </div>
+
+            <!-- INFO -->
+            <Card>
+                <CardContent class="p-6">
+                    <p class="text-gray-600">
+                        Desde aquí puedes crear y gestionar tus cotizaciones.
+                    </p>
+                </CardContent>
+            </Card>
+
         </div>
     </AppLayout>
 </template>

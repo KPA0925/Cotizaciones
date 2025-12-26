@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Carbon\Carbon;
 
 class Cotizacion extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'cotizaciones';
 
@@ -19,7 +21,7 @@ class Cotizacion extends Model
         'direccion_cliente',
         'numero_cotizacion',
         'estado',
-        'observaciones',
+        'observaciones_generales',
     ];
 
     public function usuario()
@@ -72,21 +74,29 @@ class Cotizacion extends Model
         return $this->estado === 'cancelada';
     }
 
-    public static function generarNumeroCotizacion()
+    /**
+     * Genera un número de cotización único por día
+     * Formato: COT-YYYYMMDD-XXXX
+     * Ejemplo: COT-20251222-0001, COT-20251222-0002
+     */
+    public static function generarNumeroCotizacion(): string
     {
-        $year = date('Y');
-        $lastCotizacion = self::whereYear('created_at', $year)
-            ->orderBy('id', 'desc')
+        $hoy = now()->format('Ymd');
+        $prefijo = "COT-{$hoy}-";
+
+        $ultimaCotizacion = self::withTrashed()
+            ->where('numero_cotizacion', 'LIKE', "{$prefijo}%")
+            ->orderByRaw("CAST(SUBSTRING(numero_cotizacion FROM 14) AS INTEGER) DESC")
             ->first();
 
-        if ($lastCotizacion) {
-            $lastNumber = (int) substr($lastCotizacion->numero_cotizacion, -3);
-            $newNumber = $lastNumber + 1;
+        if ($ultimaCotizacion) {
+            $numeroActual = (int) substr($ultimaCotizacion->numero_cotizacion, -4);
+            $nuevoNumero = $numeroActual + 1;
         } else {
-            $newNumber = 1;
+            $nuevoNumero = 1;
         }
 
-        return 'COT-' . $year . '-' . str_pad($newNumber, 3, '0', STR_PAD_LEFT);
+        return sprintf('%s%04d', $prefijo, $nuevoNumero);
     }
 
     protected static function boot()
@@ -94,6 +104,7 @@ class Cotizacion extends Model
         parent::boot();
 
         static::creating(function ($cotizacion) {
+            // Solo generar si no viene el número
             if (empty($cotizacion->numero_cotizacion)) {
                 $cotizacion->numero_cotizacion = self::generarNumeroCotizacion();
             }

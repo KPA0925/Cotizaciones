@@ -15,6 +15,7 @@ return new class extends Migration
             $table->string('ruta');
             $table->text('descripcion')->nullable();
             $table->enum('tipo', ['espacio', 'detalle'])->default('detalle');
+            $table->softDeletes();
             $table->timestamps();
         });
     }

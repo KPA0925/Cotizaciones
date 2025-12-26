@@ -14,6 +14,7 @@ return new class extends Migration
             $table->foreignId('categoria_id')->constrained('categorias')->onDelete('cascade');
             $table->integer('orden')->default(0);
             $table->boolean('es_requerida')->default(false);
+            $table->softDeletes();
             $table->timestamps();
 
             $table->unique(['producto_id', 'categoria_id']);

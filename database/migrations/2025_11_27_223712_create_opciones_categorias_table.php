@@ -14,6 +14,7 @@ return new class extends Migration
             $table->string('nombre');
             $table->boolean('activo')->default(true);
             $table->integer('orden')->default(0);
+            $table->softDeletes();
             $table->timestamps();
         });
     }

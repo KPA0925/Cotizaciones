@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('ubicacion')->nullable();
             $table->json('opciones_seleccionadas')->nullable();
             $table->text('observaciones')->nullable();
+            $table->softDeletes();
             $table->timestamps();
         });
     }
